@@ -18,10 +18,18 @@ If your framework installation already includes QuantRig VIZ, use that version
 instead. Native Rust support is not included. Results from another engine must
 first be readable by the host.
 
-## Explore a backtest
+## Explore Open Backtest files in Jupyter
+
+QuantRig opens the index for a directory of saved `.obtf` backtests.
+QuantRig VIZ displays the summary in your notebook and saves an interactive
+drawdown chart as standalone HTML. No strategy rerun is needed.
+
+The example uses the `quantrig` package name. With the framework revision
+pinned above, use `from investing_algorithm_framework import BacktestIndex`
+for the first line instead.
 
 ```python
-from investing_algorithm_framework import BacktestIndex
+from quantrig import BacktestIndex
 from quantrig_viz import backtest_table, drawdown_chart
 
 index = BacktestIndex.open("/path/to/backtests")
@@ -29,10 +37,8 @@ backtest_table(index).display_in_jupyter()
 drawdown_chart(index).save("drawdowns.html")
 ```
 
-Charts also support `.display_in_jupyter()` for inline output.
-Summary tables can use index rows alone; detailed charts require the underlying
-histories. Missing observations are not zero returns. Supply OHLCV separately
-for candle charts.
+To try this with the offline demo, replace `/path/to/backtests` with
+`examples/chart_and_tables/output/backtests` from the repository root.
 
 ## Offline demo and tests
 
