@@ -141,7 +141,7 @@ def history_series(history, label: str, *, finite: bool = False) -> pd.Series:
         raise ValueError(
             f"{label}: conflicting or sub-millisecond timestamps."
         )
-    values = frame["value"].to_numpy(dtype=float)
+    values = frame["value"].to_numpy(dtype=float, copy=True)
     if finite and not np.isfinite(values).all():
         raise ValueError(f"{label}: values must be finite.")
     values[~np.isfinite(values)] = np.nan

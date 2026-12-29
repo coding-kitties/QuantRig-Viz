@@ -55,7 +55,7 @@ def create_price_chart(
     overlays = []
     for index, column in enumerate(indicators):
         values = pd.to_numeric(frame[column], errors="raise").to_numpy(
-            dtype=float,
+            dtype=float, copy=True,
         )
         values[~np.isfinite(values)] = np.nan
         name = f"indicator_{index}"
