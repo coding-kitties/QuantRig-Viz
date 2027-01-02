@@ -2,6 +2,8 @@ import json
 import socket
 from decimal import Decimal
 from datetime import datetime, timedelta, timezone
+from html import unescape
+from io import StringIO
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest import TestCase
@@ -17,6 +19,7 @@ from investing_algorithm_framework import (
     create_backtest_metrics,
 )
 from quantrig_viz import (
+    AnalysisTable,
     create_calendar_returns_chart, create_correlation_chart,
     create_drawdown_chart, create_equity_chart, create_equity_drawdown_chart,
     create_layered_equity_chart, create_metrics_table,
@@ -121,6 +124,46 @@ def activity(backtest):
 
 
 class TestChartsAndTables(TestCase):
+    def test_table_display_prints_rows_and_annotations(self):
+        table = AnalysisTable(
+            ["Strategy", "Sharpe"], [["001", 1.5]],
+            title="Summary",
+            annotations=[{
+                "row": 0, "column": 1, "severity": "warning",
+                "label": "1 of 2 windows", "message": "One window missing",
+            }],
+        )
+        with patch("sys.stdout", new_callable=StringIO) as output:
+            table.display()
+
+        text = output.getvalue()
+        self.assertIn("Summary", text)
+        self.assertIn("001", text)
+        self.assertIn("1.5", text)
+        self.assertIn("Sharpe", text)
+        self.assertIn("One window missing", text)
+
+    def test_table_show_opens_offline_interactive_html(self):
+        table = AnalysisTable(["Strategy"], [["alpha"]], title="Summary")
+        with TemporaryDirectory() as directory:
+            with patch("quantrig_viz.tables.table.mkdtemp", return_value=directory), \
+                 patch("quantrig_viz.tables.table.webbrowser.open_new_tab", return_value=True) as open_tab:
+                path = table.show()
+            html = unescape(path.read_text(encoding="utf-8"))
+            self.assertIn('"kind":"table"', html)
+            self.assertIn('"rows":[["alpha"]]', html)
+            self.assertNotIn("/*__FINTERION_SPEC_JSON__*/ null", html)
+            open_tab.assert_called_once_with(path.resolve().as_uri())
+
+    def test_table_show_reports_browser_failure(self):
+        table = AnalysisTable(["Strategy"], [["alpha"]])
+        with TemporaryDirectory() as directory:
+            with patch("quantrig_viz.tables.table.mkdtemp", return_value=directory), \
+                 patch("quantrig_viz.tables.table.webbrowser.open_new_tab", return_value=False), \
+                 self.assertRaisesRegex(RuntimeError, "No browser could be launched"):
+                table.show()
+            self.assertTrue((Path(directory) / "table.html").is_file())
+
     def test_html_reporting_tables_are_exported_at_root(self):
         from quantrig_viz import (
             create_html_key_metrics_table,

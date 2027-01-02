@@ -151,6 +151,11 @@ table = backtest_table(
 table.display_in_jupyter()
 ```
 
+In a Python script, use `table.show()` to open the interactive table in a
+browser, or `table.display()` to print it in the terminal. The browser view
+uses the bundled offline renderer; terminal output includes any metric
+coverage annotations.
+
 ![Strategy summary with buy-and-hold benchmark](examples/chart_and_tables/previews/summary.png)
 
 Select a window to see its recorded run metrics:

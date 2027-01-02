@@ -2,12 +2,17 @@
 
 import json
 import math
+import webbrowser
 from decimal import Decimal
+from html import escape
 from numbers import Integral, Real
+from pathlib import Path
+from tempfile import mkdtemp
 from typing import Literal, Mapping, Sequence
 
 import pandas as pd
 from finterion_charts import TableSpec
+from tabulate import tabulate
 
 from investing_algorithm_framework.domain import BacktestEngine, BacktestWindow
 from investing_algorithm_framework.domain.backtesting.backtest_utils import (
@@ -52,6 +57,41 @@ _COMPACT_SUMMARY_METRICS = {
 
 class AnalysisTable(TableSpec):
     """Finterion table with stable, nonmutating numeric/date/text sorting."""
+
+    def display(self) -> None:
+        """Print the table and any cell annotations in the terminal."""
+        spec = self.to_dict()
+        print(spec["title"])
+        print(tabulate(
+            spec["rows"], headers=spec["columns"], tablefmt="rounded_grid",
+            disable_numparse=True,
+        ))
+        for note in spec.get("annotations", []):
+            column = spec["columns"][note["column"]]
+            print(
+                f'{note["severity"].upper()} (row {note["row"] + 1}, {column}): '
+                f'{note["label"]} - {note["message"]}'
+            )
+
+    def show(self) -> Path:
+        """Open an offline, interactive table in the default browser."""
+        from ..reporting.charts._finterion_render import render_chart_html
+
+        spec = self.to_dict()
+        iframe = render_chart_html(spec, height="100vh")
+        html = (
+            "<!doctype html><html><head><meta charset=\"utf-8\">"
+            f"<title>{escape(spec['title'])}</title>"
+            "<style>body{margin:0}</style></head>"
+            f"<body>{iframe}</body></html>"
+        )
+        path = Path(mkdtemp(prefix="quantrig-viz-")) / "table.html"
+        path.write_text(html, encoding="utf-8")
+        if not webbrowser.open_new_tab(path.resolve().as_uri()):
+            raise RuntimeError(
+                f"No browser could be launched. Open the saved table manually: {path.resolve()}"
+            )
+        return path
 
     def sort_by(self, column: str, *, descending: bool = False):
         if not isinstance(descending, bool):
