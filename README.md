@@ -23,66 +23,142 @@ Join the discussion and ask questions about QuantRigViz on our forum.
 
 ## Features
 
-- Works natively with QuantRig and `.obtf` files
-- Chart Types
-  - Equity Charts
-  - Drawdown Charts
-  - Return Heatmap Charts
-  - Rolling Sharpe Charts
-  - Rolling Volatility Charts
-  - Backtest Tables
+- [Works natively with QuantRig and `.obtf` files](#works-natively-with-quantrig-and-obtf-files)
+- [Chart Types](#chart-types)
+  - [Equity Charts](#equity-charts)
+  - [Drawdown Charts](#drawdown-charts)
+  - [Return Heatmap Charts](#return-heatmap-charts)
+  - [Rolling Sharpe Charts](#rolling-sharpe-charts)
+  - [Rolling Volatility Charts](#rolling-volatility-charts)
+  - [Backtest Tables](#backtest-tables)
 
-- [Interactive charts for visualizing backtest results](#interactive-charts)
-- [Sortable tables for comparing strategies](#sortable-tables)
-- [HTML reports for sharing and reviewing backtests](#html-reports)
-- [Support for QuantRig and `.obtf` files](#quantrig-and-open-backtest-files)
-- [Analysis of returns, risk metrics, and drawdowns](#returns-risk-and-drawdowns)
-- [Monte Carlo simulations for robustness checks](#monte-carlo-robustness-checks)
+[Install](#install) · [Run the notebook](#run-the-notebook) · [Browse the gallery](#btceur-notebook-gallery)
 
-## QuantRig Index and Open Backtest Files
+## Works natively with QuantRig and `.obtf` files
+
+Use the index returned by QuantRig's `app.run_backtest()` or open saved
+`.obtf` files without rerunning the strategies. This Jupyter example uses
+the [notebook](#run-the-notebook) output from the repository root and the
+framework version in [Install](#install). For the `quantrig` package, use
+`from quantrig import BacktestIndex` instead.
 
 ```python
-# Given that you have a directory of `.obtf` files, # You can create a BacktestIndex to summarize them.
-from quantrig import BacktestIndex
-from quantrigviz import backtest_table, drawdown_chart
+from investing_algorithm_framework import BacktestIndex
+from quantrig_viz import create_equity_drawdown_chart
 
-# Load the .obtf files into the index
-index = BacktestIndex("path/to/obtf/files")
+index = BacktestIndex.open("examples/chart_and_tables/output/notebook/half_years/backtests")
+window = "2025 H1"
 
-# Create the backtest table
-table = backtest_table(
-    backtests=index,
-    study="in-sample",
-    window_name="2025 H1",
-    metrics=["cagr", "max_drawdown"],
-    sort_by="cagr",
-    ascending=False
+chart = create_equity_drawdown_chart(
+    backtests=index, engine="vector", window_name=window,
 )
-table.show()
-
-# Create the drawdown chart
-chart = drawdown_chart(
-    backtests=index,
-    study="in-sample",
-    window_name="2025 H1"
-)
-chart.show()
+chart.display_in_jupyter()
 ```
-
-### Interactive charts
-
-Compare three strategies against buying and holding BTC before costs.
-The upper panel tracks equity. The lower panel shows how far each
-strategy fell from its previous peak.
 
 ![Three strategy equity curves and BTC/EUR with linked drawdowns](examples/chart_and_tables/previews/comparison.png)
 
-To see where a strategy entered and exited, inspect its trades alongside
-the BTC/EUR candles and exponential moving average (EMA).
+## Chart Types
 
-![BTC/EUR candles, EMA and trade markers](examples/chart_and_tables/previews/candles.png)
+Each example uses `index` and `window` from the [setup above](#works-natively-with-quantrig-and-obtf-files).
+Replace them with your own backtest directory and window name. The static
+previews come from the [BTC/EUR notebook](examples/chart_and_tables/demo.ipynb),
+which also supplies a buy-and-hold benchmark where shown.
 
-The previews are static. Open the BTC/EUR notebook to interact with the charts.
+### Equity Charts
+
+Compare how the portfolio value of each strategy changed over the same window.
+
+```python
+from quantrig_viz import create_equity_chart
+
+chart = create_equity_chart(
+    backtests=index, engine="vector", window_name=window,
+)
+chart.display_in_jupyter()
+```
+
+![Equity curves for three BTC/EUR strategies](examples/chart_and_tables/previews/strategies.png)
+
+### Drawdown Charts
+
+See how far a strategy fell below its previous peak and when it recovered.
+
+```python
+from quantrig_viz import create_drawdown_chart
+
+chart = create_drawdown_chart(
+    backtest=index.first(), engine="vector", window_name=window,
+)
+chart.display_in_jupyter()
+```
+
+![Drawdown from the previous equity peak](examples/chart_and_tables/previews/drawdown.png)
+
+### Return Heatmap Charts
+
+Compare monthly gains and losses across strategies.
+
+```python
+from quantrig_viz import create_monthly_returns_chart
+
+chart = create_monthly_returns_chart(
+    backtests=index, engine="vector", kind="heatmap",
+)
+chart.display_in_jupyter()
+```
+
+![Monthly returns by strategy](examples/chart_and_tables/previews/monthly.png)
+
+### Rolling Sharpe Charts
+
+Compare how each strategy's risk-adjusted returns changed during the window.
+
+```python
+from quantrig_viz import create_rolling_sharpe_chart
+
+chart = create_rolling_sharpe_chart(
+    backtests=index, engine="vector", window_name=window,
+)
+chart.display_in_jupyter()
+```
+
+![Rolling Sharpe ratios by strategy](examples/chart_and_tables/previews/sharpe.png)
+
+### Rolling Volatility Charts
+
+Identify periods when returns became more or less variable.
+
+```python
+from quantrig_viz import create_rolling_volatility_chart
+
+chart = create_rolling_volatility_chart(backtests=index, engine="vector")
+chart.display_in_jupyter()
+```
+
+![Rolling volatility by strategy](examples/chart_and_tables/previews/volatility.png)
+
+### Backtest Tables
+
+In the notebook, sort by annualized return (CAGR), then by maximum drawdown.
+Does the strategy with the highest return also have the smallest decline?
+
+```python
+from quantrig_viz import backtest_table
+
+table = backtest_table(
+    backtests=index, engine="vector", level="summary", precision=2,
+)
+table.display_in_jupyter()
+```
+
+![Strategy summary with buy-and-hold benchmark](examples/chart_and_tables/previews/summary.png)
+
+Select a window to see its recorded run metrics:
+[2025 H1](examples/chart_and_tables/previews/2025-h1.png) ·
+[2025 H2](examples/chart_and_tables/previews/2025-h2.png) ·
+[2026 H1](examples/chart_and_tables/previews/2026-h1.png).
+
+## BTC/EUR notebook gallery
 
 [Executed notebook](examples/chart_and_tables/demo.ipynb) ·
 [All 32 previews](examples/chart_and_tables/previews/) ·
@@ -91,18 +167,6 @@ The previews are static. Open the BTC/EUR notebook to interact with the charts.
 Three strategies trade BTC/EUR across three independent half-year windows
 from January 2025 through June 2026. Each run starts with EUR 10,000 and
 charges 0.25% per fill. These are in-sample backtests, not live results.
-
-### Sortable tables
-
-In the notebook, sort by annualized return (CAGR), then by maximum drawdown.
-Does the strategy with the highest return also have the smallest decline?
-
-![Strategy summary with buy-and-hold benchmark](examples/chart_and_tables/previews/summary.png)
-
-Select a window to see its recorded run metrics:
-[2025 H1](examples/chart_and_tables/previews/2025-h1.png) ·
-[2025 H2](examples/chart_and_tables/previews/2025-h2.png) ·
-[2026 H1](examples/chart_and_tables/previews/2026-h1.png).
 
 ### HTML reports
 
@@ -115,36 +179,13 @@ from quantrig_viz import BacktestReport
 BacktestReport(backtest=backtest).save("backtest.html")
 ```
 
-### QuantRig and Open Backtest files
+### Trades, returns and risk
 
-Open a directory of saved `.obtf` files without rerunning the strategies.
-Display the summary in Jupyter and export just the interactive drawdown chart
-as standalone HTML.
+![BTC/EUR candles, EMA and trade markers](examples/chart_and_tables/previews/candles.png)
 
-```python
-from quantrig import BacktestIndex
-from quantrig_viz import backtest_table, drawdown_chart
-
-index = BacktestIndex.open("/path/to/backtests")
-backtest_table(index).display_in_jupyter()
-drawdown_chart(index).save("drawdowns.html")
-```
-
-With the framework revision pinned in [Install](#install), use
-`from investing_algorithm_framework import BacktestIndex` for the first line.
-After running the [offline demo](#offline-demo-and-tests), try
-`examples/chart_and_tables/output/backtests` from the repository root.
-
-### Returns, risk and drawdowns
-
-Use the monthly heatmap to find losing months, then check whether volatility
-rose or risk-adjusted returns fell during the same period.
-
-| Monthly returns | Rolling Sharpe, Sortino and volatility |
+| Net returns by window | Rolling Sharpe, Sortino and volatility |
 | --- | --- |
-| ![Monthly return heatmap](examples/chart_and_tables/previews/monthly.png) | ![Rolling risk panels](examples/chart_and_tables/previews/risk.png) |
-| **Net returns by window** | **Drawdown from the previous peak** |
-| ![Strategy returns in each half-year](examples/chart_and_tables/previews/window-returns.png) | ![Drawdown over time](examples/chart_and_tables/previews/drawdown.png) |
+| ![Strategy returns in each half-year](examples/chart_and_tables/previews/window-returns.png) | ![Rolling risk panels](examples/chart_and_tables/previews/risk.png) |
 
 ### Monte Carlo robustness checks
 
@@ -155,8 +196,6 @@ how the net returns vary across those runs.
 ![Distribution of net returns across five Monte Carlo permutations](examples/chart_and_tables/previews/permutations.png)
 
 Five permutations illustrate the comparison, not statistical significance.
-
-## BTC/EUR notebook gallery
 
 <details>
 <summary>More charts and tables</summary>

@@ -2,6 +2,10 @@ from .generate import add_html_report
 from .backtest_report import BacktestReport
 from .ascii import pretty_print_backtest, pretty_print_positions, \
     pretty_print_trades, pretty_print_orders
+from .tables import (
+    create_html_key_metrics_table, create_html_time_metrics_table,
+    create_html_trade_metrics_table, create_html_trades_table,
+)
 from .charts import get_equity_curve_with_drawdown_chart, \
     get_rolling_sharpe_ratio_chart, \
     get_monthly_returns_heatmap_chart, \
@@ -17,6 +21,10 @@ __all__ = [
     "pretty_print_positions",
     "pretty_print_trades",
     "pretty_print_orders",
+    "create_html_key_metrics_table",
+    "create_html_time_metrics_table",
+    "create_html_trade_metrics_table",
+    "create_html_trades_table",
     "get_equity_curve_with_drawdown_chart",
     "get_rolling_sharpe_ratio_chart",
     "get_monthly_returns_heatmap_chart",

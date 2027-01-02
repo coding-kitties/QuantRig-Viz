@@ -121,6 +121,19 @@ def activity(backtest):
 
 
 class TestChartsAndTables(TestCase):
+    def test_html_reporting_tables_are_exported_at_root(self):
+        from quantrig_viz import (
+            create_html_key_metrics_table,
+            create_html_time_metrics_table,
+            create_html_trade_metrics_table,
+            create_html_trades_table,
+        )
+
+        self.assertTrue(callable(create_html_key_metrics_table))
+        self.assertTrue(callable(create_html_time_metrics_table))
+        self.assertTrue(callable(create_html_trade_metrics_table))
+        self.assertTrue(callable(create_html_trades_table))
+
     def test_chart_themes_accept_aliases_and_native_themes(self):
         backtest = make_backtest()
         cases = (
