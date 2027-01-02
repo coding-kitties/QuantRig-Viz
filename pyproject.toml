@@ -3,7 +3,7 @@ requires = ["setuptools>=68"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "quantrig-viz"
+name = "QuantRig-Viz"
 version = "0.1.0"
 description = "Interactive charts, tables and reports for QuantRig backtests"
 readme = "README.md"
